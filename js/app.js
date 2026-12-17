@@ -450,8 +450,8 @@ async function viewFriends() {
     <h2>Amigos</h2>
     ${cloud ? `<div class="card">
       <h3>Tu código de amigo: <span class="code">${esc(S.profile.shareCode)}</span> <button class="btn small ghost" id="cp-code">Copiar</button></h3>
-      <p class="muted">Pásaselo a tus amigos, o mejor, el enlace: al abrirlo con su cuenta te añaden directamente. Quien te añada podrá ver tu colección y tus mazos (siempre actualizados).</p>
-      <div class="row"><input readonly id="inv-link" value="${esc(inviteLink())}"><button class="btn small" id="cp-link">Copiar enlace</button>${navigator.share ? '<button class="btn small ghost" id="sh-link">Compartir…</button>' : ''}</div>
+      <p class="muted">Solo se puede crear cuenta con una invitación: usa <b>Invitar a un amigo</b> y pásale el enlace. Al registrarse con él, o al abrirlo si ya tiene cuenta, quedáis como amigos y os veis colecciones y mazos (siempre actualizados).</p>
+      <div class="row"><input readonly id="inv-link" value="${esc(inviteLink())}"><button class="btn small" id="cp-link">Invitar a un amigo (copiar enlace)</button>${navigator.share ? '<button class="btn small ghost" id="sh-link">Compartir…</button>' : ''}</div>
       <div class="row"><input id="fcode" placeholder="Código de tu amigo (p. ej. 3FA9C21B)" maxlength="12"><button class="btn" id="fadd">Añadir</button></div>
     </div>` : ''}
     <div class="card">
@@ -559,15 +559,16 @@ async function viewSettings() {
 function loginScreen() {
   document.body.classList.add('nonav');
   const invite = sessionStorage.getItem('rb.invite');
-  let mode = 'login';
+  let mode = invite ? 'signup' : 'login';
   const draw = () => {
     main().innerHTML = `<div class="card login">
       <h2>${mode === 'login' ? 'Entrar' : 'Crear cuenta'}</h2>
-      ${invite ? `<p class="hint card">Te han invitado a ver una colección (código <b class="code">${esc(invite)}</b>). Entra o crea tu cuenta y se añadirá a tus amigos.</p>` : ''}
+      ${invite ? `<p class="hint card">Te han invitado (código <b class="code">${esc(invite)}</b>). Crea tu cuenta, o entra si ya tienes una, y quedaréis como amigos.</p>` : ''}
       <div class="seg"><button data-m="login" class="${mode === 'login' ? 'on' : ''}">Entrar</button><button data-m="signup" class="${mode === 'signup' ? 'on' : ''}">Crear cuenta</button></div>
-      ${mode === 'signup' ? '<input id="l-name" placeholder="Tu nombre (lo verán tus amigos)" autocomplete="nickname">' : ''}
+      ${mode === 'signup' ? `<input id="l-name" placeholder="Tu nombre (lo verán tus amigos)" autocomplete="nickname">`: ''}
       <input id="l-email" type="email" placeholder="tu@email.com" autocomplete="email">
       <input id="l-pass" type="password" placeholder="Contraseña (mín. 6 caracteres)" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
+      ${mode === 'signup' ? `<input id="l-code" placeholder="Código de invitación (te lo da un amigo)" value="${esc(invite || '')}" autocomplete="off" style="text-transform:uppercase"><p class="muted small">Solo se puede crear cuenta con la invitación de alguien que ya la use.</p>` : ''}
       <button class="btn" id="l-go">${mode === 'login' ? 'Entrar' : 'Crear cuenta'}</button>
       <p id="l-msg" class="small"></p>
       <hr>
@@ -583,7 +584,10 @@ function loginScreen() {
       try {
         if (mode === 'login') await S.store.login(email, pass);
         else {
-          const r = await S.store.signup(email, pass, $('#l-name').value.trim());
+          const code = $('#l-code').value.trim();
+          if (!code) return msg('Necesitas una invitación válida de un amigo (su enlace o su código).');
+          const r = await S.store.signup(email, pass, $('#l-name').value.trim(), code);
+          sessionStorage.removeItem('rb.invite'); // el servidor ya os hace amigos al registrarte con su código
           if (r.needsConfirm) { msg('Cuenta creada. Revisa tu correo para confirmarla y luego pulsa «Entrar».', true); mode = 'login'; return; }
         }
         msg('¡Dentro! Cargando…', true); // onAuthStateChange recarga la página

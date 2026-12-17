@@ -68,6 +68,7 @@ export class LocalStore {
 
 function authMsg(e) {
   const m = String(e?.message || e);
+  if (/invitaci|database error saving new user/i.test(m)) return 'Necesitas una invitación válida de un amigo (su enlace o su código).';
   if (/invalid login credentials/i.test(m)) return 'Email o contraseña incorrectos.';
   if (/already registered|already exists/i.test(m)) return 'Ya existe una cuenta con ese email: pulsa «Entrar».';
   if (/email not confirmed/i.test(m)) return 'Tienes que confirmar el email antes de entrar (revisa tu correo).';
@@ -96,8 +97,9 @@ export class CloudStore extends LocalStore {
     const { error } = await this.sb.auth.signInWithPassword({ email, password });
     if (error) throw new Error(authMsg(error));
   }
-  async signup(email, password, username) {
-    const { data, error } = await this.sb.auth.signUp({ email, password, options: { data: { username: username || email.split('@')[0] } } });
+  // Registro solo por invitación: el servidor exige un código válido (código de amigo de un miembro o código maestro)
+  async signup(email, password, username, invite) {
+    const { data, error } = await this.sb.auth.signUp({ email, password, options: { data: { username: username || email.split('@')[0], invite: String(invite || '').trim().toUpperCase() } } });
     if (error) throw new Error(authMsg(error));
     return { needsConfirm: !data.session };
   }
