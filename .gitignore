@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+.env
+*.env
+# archivos personales: colecciones y copias de seguridad
+*.xlsx
+*.xls
+riftbound-copia-*.json
+riftbound-coleccion-*.csv
+tests/_tmp*

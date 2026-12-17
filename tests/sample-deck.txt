@@ -1,0 +1,30 @@
+Legend:
+1 Jinx, Loose Cannon
+
+Champion:
+1 Jinx, Demolitionist
+
+MainDeck:
+2 Jinx, Demolitionist
+3x Blazing Scorcher (OGN-001)
+3 Brazen Buccaneer
+3 Chemtech Enforcer
+3x Cleave (OGN-004)
+3 Disintegrate
+3 Flame Chompers
+3x Get Excited! (OGN-008)
+3 Hextech Ray
+3 Legion Rearguard
+3x Magma Wurm (OGN-011)
+3 Noxus Hopeful
+3 Pouty Poro
+1x Sky Splitter (OGN-014)
+
+Battlefields:
+1 Altar to Unity
+1 Aspirant's Climb
+1 Back-Alley Bar
+
+Runes:
+6 Fury Rune
+6 Chaos Rune
